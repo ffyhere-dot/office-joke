@@ -89,6 +89,25 @@ def write_entry(path: str) -> str:
 
 
 def main() -> int:
+    # Validate the entry itself before writing anything: the
+    # read-back checks below can only reject a file that has already
+    # been written, so a LINE that broke the brief (over 200 chars,
+    # multi-line, or blank) would leave a non-compliant entry.txt
+    # behind. Fail fast here, with a message naming the exact breach.
+    if not LINE.strip():
+        print("error: entry is empty or only whitespace", file=sys.stderr)
+        return 1
+    if "\n" in LINE or "\r" in LINE:
+        print("error: entry must be a single line", file=sys.stderr)
+        return 1
+    if len(LINE) > MAX_CHARS:
+        print(
+            f"error: entry is {len(LINE)} characters, over the "
+            f"{MAX_CHARS}-character limit by {len(LINE) - MAX_CHARS}",
+            file=sys.stderr,
+        )
+        return 1
+
     try:
         path = write_entry(choose_output_path())
     except OSError:
